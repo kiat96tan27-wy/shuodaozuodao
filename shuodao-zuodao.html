@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>说到做到</title>
+<meta name="claude:search" content="中文的双人约定打卡页面。两个人各选身份，记录情绪次数和大吵次数，写各自的约定，用在线自动同步，也可用记录码合并。青灰色手机版面。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#edf2f2;--card:#fff;--ink:#17323a;--soft:#587077;--line:#cfdcdd;--go:#236b6e;--on:#fff;--warn:#a8442d;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f2025;--card:#17313a;--ink:#e5eeef;--soft:#9fb7bb;--line:#2d4a52;--go:#80c7c5;--on:#0f2025;--warn:#ee9b84;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f2025;--card:#17313a;--ink:#e5eeef;--soft:#9fb7bb;--line:#2d4a52;--go:#80c7c5;--on:#0f2025;--warn:#ee9b84;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"PingFang SC",sans-serif}
+main{max-width:30rem;margin:auto;padding:1.5rem 1rem 3rem}
+h1,h2,.num{font-family:"Noto Serif SC",serif}
+h1{font-size:2.2rem;margin:0}h2{font-size:1.1rem;margin:0 0 .5rem}h3{font-size:1rem;margin:.75rem 0 .25rem}
+p{margin:.25rem 0;color:var(--soft)}
+section{background:var(--card);border-radius:14px;padding:1.1rem;margin-top:1rem}
+.num{font-size:3rem;line-height:1.2}.num small{font-size:1.1rem;color:var(--soft)}
+button,input,textarea{font:inherit;width:100%;padding:.65rem;margin-top:.5rem;border-radius:10px;border:1px solid var(--go)}
+input,textarea{background:var(--bg);color:var(--ink);border-color:var(--line)}
+button{background:var(--go);color:var(--on);cursor:pointer}
+button.alt{background:transparent;color:var(--go)}
+li button{width:auto;padding:0 .6rem;margin:0 0 0 .5rem;font-size:.85rem}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.over{color:var(--warn);font-weight:600}
+ul{padding-left:1.1rem;margin:0}li{margin:.35rem 0;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>说到做到</h1>
+<p>两个人一起看、一起用的约定。</p>
+<p id="net" aria-live="polite">正在连接同步…</p>
+
+<section id="pick">
+<h2>这台设备是谁在用？</h2>
+<button id="isX">我是 X</button>
+<button id="isY">我是 Y</button>
+</section>
+
+<div id="app" hidden>
+<p><span id="who"></span> <button id="repick" class="alt">选错了，重新选</button></p>
+
+<section id="timer">
+<h2>5 小时内消化情绪</h2>
+<div class="num" id="clock">05:00:00</div>
+<p id="tmsg" aria-live="polite">一不舒服就开始计时。超时自动记一次。</p>
+<button id="start">我开始不舒服了</button>
+<button id="done" class="alt">消化好了，或已经好好说了</button>
+</section>
+
+<section>
+<h2>本月 X 的负面情绪</h2>
+<div class="num"><span id="mood">0</span><small> / 3 次</small></div>
+<p id="mmsg"></p>
+<button id="addm" class="yonly">我感受到了，记一次</button>
+<button id="undom" class="yonly alt">撤销一次</button>
+</section>
+
+<section>
+<h2>一年内的大吵</h2>
+<div class="num"><span id="fight">0</span><small> / 6 次</small></div>
+<p id="fmsg"></p>
+<button id="addf">记一次大吵</button>
+<button id="undof" class="alt">撤销我记的上一条</button>
+</section>
+
+<section>
+<h2>我们的约定</h2>
+<h3>X 答应的</h3>
+<ul id="pX">
+<li>要求 Y 的，自己先做到；做不到的，就不要求</li>
+<li>情绪自己处理，不摆脸色，不要 Y 哄，不强迫 Y 拿证据</li>
+<li>不骂人，不拿分开或最后期限施压</li>
+<li>Y 说不方便，就是答案！不追问，不强要！</li>
+</ul>
+<h3>Y 想写的</h3>
+<ul id="pY"></ul>
+<input id="pin" maxlength="100" aria-label="我的约定" placeholder="写一条我的约定">
+<button id="addp" class="alt">加上这条</button>
+</section>
+
+<section>
+<h2>最近记录</h2>
+<ul id="log"></ul>
+</section>
+
+<section>
+<h2>备用同步：记录码</h2>
+<p>连得上时会自动同步。连不上，或要搬旧记录时，才用记录码。</p>
+<textarea id="box" rows="3" aria-label="记录码"></textarea>
+<button id="copy">复制我的记录码</button>
+<button id="merge" class="alt">合并对方的记录码</button>
+<p id="smsg" aria-live="polite"></p>
+</section>
+<p>连上同步后，记录会存在这个页面的云端，有权限打开的人都看得到。别在这里写名字。</p>
+</div>
+</main>
+<script>
+const KEY='keep-word-2',H5=18e6,DAY=864e5,$=id=>document.getElementById(id);
+let d={role:null,start:Date.now(),timer:null,e:[]};
+try{d=Object.assign(d,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(x){}
+let db=null,ready=false;const remote=new Map(),busy=new Set();
+const status=m=>$('net').textContent=m;
+function push(){
+  if(!ready)return;
+  for(const r of d.e){
+    const del=!!r.del;
+    if(busy.has(r.id)||remote.get(r.id)===del||remote.get(r.id)===true)continue;
+    busy.add(r.id);
+    db.doc('e/'+r.id).set({...r,del}).then(()=>{busy.delete(r.id);remote.set(r.id,del);push()},()=>{busy.delete(r.id);status('有记录没传上去。如果你只能看不能写，请页面主人给你编辑权限。')});
+  }
+}
+function take(list){
+  const map=new Map(d.e.map(r=>[r.id,r]));let n=0;
+  for(const r of list){
+    if(!r||typeof r.id!=='string'||!/^[a-z0-9]{1,40}$/i.test(r.id)||!['mood','fight','pledge'].includes(r.type)||!['X','Y'].includes(r.by)||!Number.isFinite(r.t))continue;
+    const old=map.get(r.id);
+    if(!old){map.set(r.id,{id:r.id,type:r.type,by:r.by,t:r.t,auto:!!r.auto,del:!!r.del,text:String(r.text||'').slice(0,100)});n++}
+    else if(r.del&&!old.del){old.del=true;n++}
+  }
+  d.e=[...map.values()];return n;
+}
+function save(){push();try{localStorage.setItem(KEY,JSON.stringify(d))}catch(x){$('smsg').textContent='这个浏览器无法保存。关掉前请复制记录码。'}}
+const live=type=>d.e.filter(r=>r.type===type&&!r.del).sort((a,b)=>a.t-b.t);
+const add=(type,extra)=>(d.used=true)&&d.e.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),type,by:d.role,t:Date.now(),...extra});
+function undo(type,mine){const l=live(type).filter(r=>!mine||r.by===d.role);if(l.length)l[l.length-1].del=true}
+function item(text){const el=document.createElement('li');el.textContent=text;return el}
+function twice(b,fn){const label=b.textContent;let h;b.onclick=()=>{if(h){clearTimeout(h);h=null;b.textContent=label;fn();save();render()}else{b.textContent='再按一次确认';h=setTimeout(()=>{h=null;b.textContent=label},3000)}}}
+function tick(){
+  if(d.role!=='X')return;
+  if(d.timer&&Date.now()-d.timer>=H5){add('mood',{auto:true,t:d.timer+H5});d.timer=null;$('tmsg').textContent='超过 5 小时了，已记一次。用一句话告诉 Y，或先去运动。';save();render();return}
+  const s=Math.floor((d.timer?H5-(Date.now()-d.timer):H5)/1000);
+  $('clock').textContent=[s/3600,s/60%60,s%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':');
+  $('start').hidden=!!d.timer;$('done').hidden=!d.timer;
+}
+function render(){
+  $('pick').hidden=!!d.role;$('app').hidden=!d.role;
+  if(!d.role)return;
+  const now=Date.now(),isX=d.role==='X',t=new Date();
+  $('who').textContent='这台设备是 '+d.role+'。';
+  $('repick').hidden=!!d.used||!!d.timer;
+  $('timer').hidden=!isX;
+  document.querySelectorAll('.yonly').forEach(el=>el.hidden=isX);
+  const m=live('mood').filter(r=>{const y=new Date(r.t);return y.getMonth()===t.getMonth()&&y.getFullYear()===t.getFullYear()}).length;
+  $('mood').textContent=m;
+  $('mmsg').textContent=m>=3?'到 3 次了。由 Y 决定怎么办，X 不辩解、不挽留。':isX?'只有 Y 能记和撤销。':'你感受到了就记，只有你能调整。';
+  $('mmsg').className=m>=3?'over':'';
+  const fights=live('fight'),n=new Set(fights.filter(r=>now-r.t<365*DAY).map(r=>new Date(r.t).toDateString())).size;
+  $('fight').textContent=n;
+  const quiet=Math.max(0,Math.floor((now-(fights.length?fights[fights.length-1].t:d.start))/DAY));
+  $('fmsg').textContent='已经 '+quiet+' 天没有大吵。同一天两人都记，只算一次。'+(n>=6?'到上限了，两个人认真谈要不要继续。':'');
+  document.querySelectorAll('.added').forEach(el=>el.remove());
+  live('pledge').forEach(r=>{
+    const el=item(r.text);el.className='added';
+    if(r.by===d.role){const b=document.createElement('button');b.className='alt';b.textContent='删除';twice(b,()=>r.del=true);el.append(b)}
+    $('p'+r.by).append(el);
+  });
+  const all=[...live('mood'),...fights].sort((a,b)=>b.t-a.t).slice(0,8);
+  $('log').replaceChildren(...(all.length?all.map(r=>item(new Date(r.t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'　'+(r.type==='fight'?'大吵':'X 的负面情绪')+(r.auto?'（超时）':'（'+r.by+' 记）'))):[item('还没有记录。')]));
+  tick();
+}
+$('isX').onclick=()=>{d.role='X';save();render()};
+$('isY').onclick=()=>{d.role='Y';save();render()};
+$('repick').onclick=()=>{d.role=null;save();render()};
+$('start').onclick=()=>{d.timer=Date.now();$('tmsg').textContent='先别发消息。去走走、运动，再决定要不要说。';save();render()};
+$('done').onclick=()=>{d.timer=null;$('tmsg').textContent='好，这次处理完了。';save();render()};
+twice($('addm'),()=>add('mood'));
+twice($('undom'),()=>undo('mood'));
+twice($('addf'),()=>add('fight'));
+twice($('undof'),()=>undo('fight',true));
+$('addp').onclick=()=>{const v=$('pin').value.trim();if(v){add('pledge',{text:v});$('pin').value='';save();render()}};
+$('copy').onclick=async()=>{
+  const c=btoa(encodeURIComponent(JSON.stringify({s:d.start,e:d.e})));$('box').value=c;
+  try{await navigator.clipboard.writeText(c);$('smsg').textContent='已复制，发给对方。'}catch(x){$('box').select();$('smsg').textContent='请长按框里的内容复制。'}
+};
+$('merge').onclick=()=>{
+  try{
+    const o=JSON.parse(decodeURIComponent(atob($('box').value.trim()))),n=take(o.e);
+    if(Number.isFinite(o.s))d.start=Math.min(d.start,o.s);
+    $('box').value='';$('smsg').textContent='已合并，更新 '+n+' 条。';save();render();
+  }catch(x){$('smsg').textContent='这段记录码读不了，请让对方完整复制再发一次。'}
+};
+render();setInterval(tick,1000);
+(async()=>{
+  try{db=await window.claude?.use('db')}catch(x){}
+  if(!db){status('没连上自动同步，记录只存在这台设备。请用下面的记录码。');return}
+  const lost=()=>status('同步断了，请刷新页面。');
+  db.collection('e').onSnapshot(q=>{
+    const list=q.docs.map(x=>x.data());
+    take(list);list.forEach(r=>remote.set(r.id,!!r.del));
+    if(!q.metadata?.fromCache){ready=true;status('已开启自动同步。')}
+    save();render();
+  },lost);
+  const meta=db.doc('meta/start');
+  meta.onSnapshot(q=>{
+    const v=q.exists?q.data().s:null;
+    if(Number.isFinite(v)&&v<=d.start){d.start=v;save();render()}
+    else if(!q.metadata?.fromCache)meta.set({s:d.start}).catch(()=>{});
+  },lost);
+})();
+</script>
+</body>
+</html>
